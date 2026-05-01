@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/><title>Facturas</title><link rel="stylesheet" th:href="@{/css/fundacion.css}"/></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="container">
+	<p th:if="${mensaje}" class="flash" th:text="${mensaje}"></p>
+	<h1>Facturas</h1>
+	<table class="data-table">
+		<thead><tr><th>Número</th><th>Fecha</th><th>Mascota</th><th>Total</th><th></th></tr></thead>
+		<tbody>
+		<tr th:each="f : ${facturas}">
+			<td th:text="${f.numeroFactura()}"></td>
+			<td th:text="${f.fechaEmision()}"></td>
+			<td th:text="${f.animalNombre()}"></td>
+			<td th:text="${f.total()}"></td>
+			<td><a class="btn link" th:href="@{/facturas/{id}(id=${f.id()})}">Ver</a></td>
+		</tr>
+		</tbody>
+	</table>
+</main>
+</body>
+</html>

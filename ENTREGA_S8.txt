@@ -1,0 +1,32 @@
+Proyecto Semana 8 — Unidos por Los Animales (backendS8 + frontendS8)
+
+Cobertura JaCoCo (mínimo 60 % líneas, fase verify):
+  cd backendS8
+  mvnw.cmd verify
+  Informe HTML: backendS8\target\site\jacoco\index.html
+
+  cd frontendS8
+  mvnw.cmd verify
+  Informe HTML: frontendS8\target\site\jacoco\index.html
+
+Solo pruebas (sin regla de cobertura en verify):
+  mvnw.cmd test
+
+OWASP Dependency-Check está en skip=true por defecto en los pom.
+Para ejecutarlo: mvnw.cmd verify -Dowasp.dependency-check.skip=false
+(Requiere tiempo y opcionalmente variable de entorno NVD_API_KEY.)
+
+MySQL con Docker (desde esta carpeta):
+  docker build -f Dockerfile.mysql -t unidos-animales-mysql .
+  docker run --name unidos-mysql -p 3306:3306 -d unidos-animales-mysql
+
+Subir a GitHub (repositorio vacío):
+  cd bi6_Exp3_S8_Lisbeth_Bilbao
+  git init
+  git add .
+  git commit -m "Entrega semana 8: backendS8, frontendS8, JaCoCo, pruebas"
+  git branch -M main
+  git remote add origin https://github.com/L1sbethBilbao/bi6_Exp3_S8_Lisbeth_Bilbao.git
+  git push -u origin main
+
+Puertos: backend 8080, frontend 8081 (application.properties).

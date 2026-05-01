@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/><title>Fichas médicas</title><link rel="stylesheet" th:href="@{/css/fundacion.css}"/></head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="container">
+	<p th:if="${mensaje}" class="flash" th:text="${mensaje}"></p>
+	<h1>Fichas de atención</h1>
+	<table class="data-table">
+		<thead><tr><th>ID</th><th>Cita</th><th>Diagnóstico</th><th>Factura</th><th></th></tr></thead>
+		<tbody>
+		<tr th:each="r : ${registros}">
+			<td th:text="${r.id()}"></td>
+			<td th:text="${r.citaId()}"></td>
+			<td th:text="${#strings.abbreviate(r.diagnostico(), 40)}"></td>
+			<td th:text="${r.facturaId() != null ? r.facturaId() : '—'}"></td>
+			<td>
+				<a th:if="${r.facturaId() == null}" class="btn link" th:href="@{/facturas/nueva(registroMedicoId=${r.id()})}">Emitir factura</a>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</main>
+</body>
+</html>

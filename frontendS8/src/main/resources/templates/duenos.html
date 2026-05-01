@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/><title>Dueños</title>
+	<link rel="stylesheet" th:href="@{/css/fundacion.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="container">
+	<p th:if="${mensaje}" class="flash" th:text="${mensaje}"></p>
+	<div class="panel-head"><h1>Dueños / tutores</h1><a class="btn primary" th:href="@{/duenos/nuevo}">+ Nuevo</a></div>
+	<table class="data-table">
+		<thead><tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th></th></tr></thead>
+		<tbody>
+		<tr th:each="d : ${duenos}">
+			<td th:text="${d.nombreCompleto()}"></td>
+			<td th:text="${d.email() != null ? d.email() : '—'}"></td>
+			<td th:text="${d.telefono() != null ? d.telefono() : '—'}"></td>
+			<td class="actions">
+				<a class="btn link" th:href="@{/duenos/{id}/editar(id=${d.id()})}">Editar</a>
+				<form th:action="@{/duenos/{id}/eliminar(id=${d.id()})}" method="post" class="inline-form">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+					<button type="submit" class="btn danger">Eliminar</button>
+				</form>
+			</td>
+		</tr>
+		</tbody>
+	</table>
+</main>
+</body>
+</html>

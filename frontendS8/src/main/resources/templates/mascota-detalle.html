@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Ficha mascota</title>
+	<link rel="stylesheet" th:href="@{/css/fundacion.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments :: header}"></div>
+<main class="container narrow">
+	<p th:if="${backendError}" class="alert" th:text="${backendError}"></p>
+	<section class="panel" th:if="${mascota != null}">
+		<h1 th:text="${mascota.nombre()}">Nombre</h1>
+		<img th:if="${mascota.fotoUrl() != null}" th:src="${mascota.fotoUrl()}" alt="" class="detail-photo"/>
+		<dl class="detail-list">
+			<dt>Especie</dt><dd th:text="${mascota.especie()}">—</dd>
+			<dt>Raza</dt><dd th:text="${mascota.raza() != null ? mascota.raza() : '—'}">—</dd>
+			<dt>Edad</dt><dd th:text="${mascota.edad()}">—</dd>
+			<dt>Ubicación</dt><dd th:text="${mascota.ubicacion() != null ? mascota.ubicacion() : '—'}">—</dd>
+			<dt>Género</dt><dd th:text="${mascota.genero() != null ? mascota.genero() : '—'}">—</dd>
+			<dt>Estado adopción</dt><dd th:text="${mascota.estadoAdopcion() != null ? mascota.estadoAdopcion() : '—'}">—</dd>
+			<dt>Dueño / tutor</dt><dd th:text="${mascota.duenoNombre() != null ? mascota.duenoNombre() : '—'}">—</dd>
+		</dl>
+		<p><a class="btn ghost" th:href="@{/}">← Volver al catálogo</a></p>
+	</section>
+</main>
+</body>
+</html>
