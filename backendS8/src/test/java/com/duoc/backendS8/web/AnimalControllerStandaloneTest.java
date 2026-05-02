@@ -42,4 +42,11 @@ class AnimalControllerStandaloneTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].nombre").value("Luna"));
 	}
+
+	@Test
+	void obtenerPorId() throws Exception {
+		var dto = new AnimalResponse(2L, "Max", "perro", null, 4, null, GeneroAnimal.MASCULINO, EstadoAdopcion.DISPONIBLE, null, null, null);
+		when(animalService.obtenerPorId(2L)).thenReturn(dto);
+		mockMvc.perform(get("/api/animales/2")).andExpect(status().isOk()).andExpect(jsonPath("$.nombre").value("Max"));
+	}
 }

@@ -1,6 +1,6 @@
 Proyecto Semana 8 — Unidos por Los Animales (backendS8 + frontendS8)
 
-Cobertura JaCoCo (mínimo 60 % líneas, fase verify):
+Cobertura JaCoCo (mínimo 80 % líneas según instrucciones S8, fase verify):
   cd backendS8
   mvnw.cmd verify
   Informe HTML: backendS8\target\site\jacoco\index.html

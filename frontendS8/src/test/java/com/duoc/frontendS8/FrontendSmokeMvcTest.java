@@ -3,6 +3,7 @@ package com.duoc.frontendS8;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -13,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,20 @@ class FrontendSmokeMvcTest {
 		when(backendApiClient.obtenerRegistroMedico(any(), eq(99L))).thenReturn(
 				new RegistroMedicoDto(99L, 1L, LocalDateTime.now(), "Diagnóstico largo para probar truncado en factura", "trat", "meds", null, null));
 		when(backendApiClient.obtenerRegistroMedico(any(), eq(98L))).thenReturn(null);
+		doNothing().when(backendApiClient).crearAnimal(any(), any());
+		doNothing().when(backendApiClient).actualizarAnimal(any(), anyLong(), any());
+		doNothing().when(backendApiClient).eliminarAnimal(any(), anyLong());
+		doNothing().when(backendApiClient).crearDueno(any(), any());
+		doNothing().when(backendApiClient).actualizarDueno(any(), anyLong(), any());
+		doNothing().when(backendApiClient).eliminarDueno(any(), anyLong());
+		doNothing().when(backendApiClient).crearVeterinario(any(), any());
+		doNothing().when(backendApiClient).actualizarVeterinario(any(), anyLong(), any());
+		doNothing().when(backendApiClient).eliminarVeterinario(any(), anyLong());
+		doNothing().when(backendApiClient).crearCita(any(), any());
+		doNothing().when(backendApiClient).cancelarCita(any(), anyLong());
+		doNothing().when(backendApiClient).crearRegistroMedico(any(), any());
+		doNothing().when(backendApiClient).crearFactura(any(), any());
+		doNothing().when(backendApiClient).enviarFacturaCorreo(any(), anyLong(), any());
 	}
 
 	@Test
@@ -127,5 +143,124 @@ class FrontendSmokeMvcTest {
 		mockMvc.perform(get("/login").param("backend", "")).andExpect(status().isOk());
 		when(backendApiClient.login("maria", "ok")).thenReturn(new LoginApiResponse("tok", "Bearer", 60, List.of("GESTOR")));
 		mockMvc.perform(post("/login").param("username", "maria").param("password", "ok").with(csrf())).andExpect(status().is3xxRedirection());
+	}
+
+	@Test
+	void postsAnimalesDuenosVeterinarios() throws Exception {
+		stubApiBasico();
+		var gestor = user("g1").roles("COORDINADOR", "GESTOR");
+		var jwt = "jwt";
+		mockMvc.perform(post("/animales").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf())
+				.param("nombre", "Lulu")
+				.param("especie", "perro")
+				.param("raza", "")
+				.param("edad", "2")
+				.param("ubicacion", "Stgo")
+				.param("genero", "FEMENINO")
+				.param("estadoAdopcion", "DISPONIBLE")
+				.param("fotoUrl", ""))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/animales/1/actualizar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf())
+				.param("nombre", "Luna2")
+				.param("especie", "gato")
+				.param("raza", "")
+				.param("edad", "3")
+				.param("ubicacion", "")
+				.param("genero", "")
+				.param("estadoAdopcion", "")
+				.param("fotoUrl", ""))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/animales/1/eliminar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf()))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/duenos").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf())
+				.param("nombreCompleto", "Ana Pérez")
+				.param("email", "a@b.cl")
+				.param("telefono", "")
+				.param("direccion", ""))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/duenos/1/actualizar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf())
+				.param("nombreCompleto", "Ana P.")
+				.param("email", "")
+				.param("telefono", "")
+				.param("direccion", ""))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/duenos/1/eliminar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf()))
+				.andExpect(status().is3xxRedirection());
+		var coord = user("c1").roles("COORDINADOR");
+		mockMvc.perform(post("/veterinarios").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(coord).with(csrf())
+				.param("nombre", "Dr Test")
+				.param("especialidad", "General")
+				.param("activo", "true"))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/veterinarios/1/actualizar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(coord).with(csrf())
+				.param("nombre", "Dr Test2")
+				.param("especialidad", "Cirugía")
+				.param("activo", "true"))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/veterinarios/1/eliminar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(coord).with(csrf()))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/animales").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(gestor).with(csrf())
+				.param("nombre", "")
+				.param("especie", "x")
+				.param("raza", "")
+				.param("edad", "0")
+				.param("ubicacion", "")
+				.param("genero", "")
+				.param("estadoAdopcion", "")
+				.param("fotoUrl", ""))
+				.andExpect(status().isOk());
+	}
+
+	@Test
+	void postsCitasRegistrosFacturasYErroresValidacion() throws Exception {
+		stubApiBasico();
+		var jwt = "jwt";
+		var auth = user("mix").roles("COORDINADOR", "VETERINARIO");
+		LocalDate d = LocalDate.now().plusDays(2);
+		mockMvc.perform(post("/citas").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf())
+				.param("animalId", "1")
+				.param("veterinarioId", "1")
+				.param("fecha", d.toString())
+				.param("hora", LocalTime.of(11, 30).toString())
+				.param("motivo", "control"))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/citas/1/cancelar").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf()))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/citas").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf())
+				.param("animalId", "1")
+				.param("veterinarioId", "1")
+				.param("fecha", d.toString())
+				.param("motivo", "falta hora"))
+				.andExpect(status().isOk());
+		mockMvc.perform(post("/registros-medicos").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf())
+				.param("citaId", "1")
+				.param("fecha", d.toString())
+				.param("hora", LocalTime.of(11, 0).toString())
+				.param("diagnostico", "Dx OK")
+				.param("tratamiento", "t")
+				.param("medicamentos", "m")
+				.param("notas", "n"))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/registros-medicos").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf())
+				.param("citaId", "1")
+				.param("fecha", d.toString())
+				.param("hora", LocalTime.of(11, 0).toString())
+				.param("diagnostico", "")
+				.param("tratamiento", "")
+				.param("medicamentos", "")
+				.param("notas", ""))
+				.andExpect(status().isOk());
+		mockMvc.perform(post("/facturas").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf())
+				.param("registroMedicoId", "99")
+				.param("lineas[0].tipo", "SERVICIO")
+				.param("lineas[0].descripcion", "Consulta")
+				.param("lineas[0].monto", "10000")
+				.param("lineas[1].tipo", "MEDICAMENTO")
+				.param("lineas[1].descripcion", "Meds")
+				.param("lineas[1].monto", "5000"))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(post("/facturas/1/enviar-correo").sessionAttr(BackendApiClient.SESSION_JWT, jwt).with(auth).with(csrf())
+				.param("email", "cli@ejemplo.cl"))
+				.andExpect(status().is3xxRedirection());
 	}
 }
